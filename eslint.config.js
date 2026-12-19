@@ -39,10 +39,4 @@ export default tseslint.config(
       'react-hooks/purity': 'off',
     },
   },
-  {
-    files: ['src/components/ArtistList.tsx'],
-    rules: {
-      'react-hooks/set-state-in-effect': 'off',
-    },
-  },
 )

@@ -1,4 +1,4 @@
-import { ChangeEvent, FC, useState } from "react";
+import { FC, useState } from "react";
 import {
   Alert,
   Button,
@@ -16,8 +16,14 @@ import Header from "../components/Header";
 
 const PlaylistGenerator: FC = () => {
   const [isCreating, setIsCreating] = useState(false);
-  const [playlistSize, setPlaylistSize] = useState(20);
-  const [isValid, setIsValid] = useState(false);
+  const [playlistName, setPlaylistName] = useState("");
+  const [playlistSize, setPlaylistSize] = useState("20");
+  const size = Number(playlistSize);
+  const isValid =
+    playlistName.trim().length > 0 &&
+    playlistSize.trim().length > 0 &&
+    Number.isSafeInteger(size) &&
+    size > 0;
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("Success");
@@ -27,17 +33,9 @@ const PlaylistGenerator: FC = () => {
 
   const { accessToken } = useSpotifyAuth();
 
-  const handleSizeChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const val = parseInt(event.target.value);
-    if (isNaN(val) || val < 1) {
-      return;
-    }
-    setPlaylistSize(val);
-  };
-
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!accessToken) return;
+    if (!accessToken || !isValid || isCreating) return;
 
     const data = new FormData(event.currentTarget);
 
@@ -92,22 +90,19 @@ const PlaylistGenerator: FC = () => {
             required={true}
             size="small"
             name="playlistName"
-            onChange={(e) => {
-              if (e.currentTarget.value.length && !isValid) {
-                setIsValid(true);
-              } else if (!e.currentTarget.value.length && isValid) {
-                setIsValid(false);
-              }
-            }}
+            value={playlistName}
+            onChange={(event) => setPlaylistName(event.target.value)}
           />
           <TextField
             placeholder="Size"
             label="Size"
             disabled={isCreating}
             value={playlistSize}
-            onChange={handleSizeChange}
+            onChange={(event) => setPlaylistSize(event.target.value)}
             size="small"
             type="number"
+            required
+            slotProps={{ htmlInput: { min: 1, step: 1 } }}
             name="size"
           />
           <Button

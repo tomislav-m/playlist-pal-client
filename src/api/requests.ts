@@ -11,8 +11,8 @@ const request = async <TResponse>(
   url: string,
   method: HttpMethod,
   accessToken: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  data?: any,
+  data?: unknown,
+  signal?: AbortSignal,
 ): Promise<TResponse> => {
   const headers = new Headers({ "Content-Type": "application/json" });
   headers.append("spotify-token", accessToken);
@@ -21,7 +21,12 @@ const request = async <TResponse>(
     method,
     headers,
     body: JSON.stringify(data),
+    signal,
   });
+
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
 
   return (await response.json()) as TResponse;
 };
