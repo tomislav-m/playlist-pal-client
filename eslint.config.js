@@ -31,4 +31,18 @@ export default tseslint.config(
   },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    // Preserve existing effect and render behavior while migrating Hooks lint rules.
+    files: ['src/auth/SpotifyAuthProvider.tsx'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+    },
+  },
+  {
+    files: ['src/components/ArtistList.tsx'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
 )

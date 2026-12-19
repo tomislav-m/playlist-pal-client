@@ -35,6 +35,7 @@ const PlaylistGenerator: FC = () => {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!accessToken) return;
 
     const data = new FormData(event.currentTarget);
 

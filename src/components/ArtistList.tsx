@@ -5,7 +5,7 @@ import {
   Avatar,
   Box,
   CircularProgress,
-  Grid2,
+  Grid,
   Typography,
 } from "@mui/material";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
@@ -22,6 +22,7 @@ export const ArtistList = ({ timeRange, isVisible }: ArtistListProps) => {
   const { accessToken } = useSpotifyAuth();
 
   useEffect(() => {
+    if (!accessToken) return;
     setIsLoading(true);
 
     request<ArtistSimple[]>(
@@ -33,7 +34,7 @@ export const ArtistList = ({ timeRange, isVisible }: ArtistListProps) => {
         setArtists(artists);
       })
       .finally(() => setIsLoading(false));
-  }, [timeRange]);
+  }, [timeRange, accessToken]);
 
   return (
     isVisible && (
@@ -43,20 +44,20 @@ export const ArtistList = ({ timeRange, isVisible }: ArtistListProps) => {
         ) : (
           <>
             {artists.map((artist) => (
-              <Grid2 container p={1}>
-                <Grid2 size={6} justifyContent="flex-end">
-                  <Box display="flex" justifyContent="flex-end">
+              <Grid container spacing={0} sx={{ p: 1 }} key={artist.name}>
+                <Grid size={6} sx={{ justifyContent: "flex-end" }}>
+                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
                     <Avatar
                       src={artist.imageUrl}
                       alt={artist.name}
                       sx={{ mr: 2 }}
                     />
                   </Box>
-                </Grid2>
-                <Grid2 size={6} alignContent="center" textAlign="left">
+                </Grid>
+                <Grid size={6} sx={{ alignContent: "center", textAlign: "left" }}>
                   <Typography>{artist.name}</Typography>
-                </Grid2>
-              </Grid2>
+                </Grid>
+              </Grid>
             ))}
           </>
         )}

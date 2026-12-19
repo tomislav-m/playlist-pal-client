@@ -8,7 +8,7 @@ const App = () => {
     <SpotifyAuthProvider>
       <Navbar />
       <Container maxWidth="sm">
-        <Box sx={{ my: 4 }} textAlign="center">
+        <Box sx={{ my: 4, textAlign: "center" }}>
           <Outlet />
         </Box>
       </Container>
