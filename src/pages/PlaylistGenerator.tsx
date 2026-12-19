@@ -8,19 +8,32 @@ import {
   Box,
   Typography,
   MenuItem,
+  FormControlLabel,
+  Switch,
 } from "@mui/material";
 import request, { HttpMethod } from "../api/requests";
 import { PlaylistDto } from "../types/Track";
 import { Playlist } from "../components/Playlist";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
 import Header from "../components/Header";
-import { Popularity, type GeneratePlaylist } from "../types/GeneratePlaylist";
+import { Popularity, type TimeRange } from "../types/GeneratePlaylist";
+import { GenreSelector } from "../components/GenreSelector";
+import { useGenreCatalog } from "../hooks/useGenreCatalog";
+import type { GenreSelection } from "../helpers/GenreSelection";
+import { buildPlaylistRequest } from "../helpers/PlaylistRequest";
+import {
+  defaultListeningPeriod,
+  listeningPeriods,
+} from "../helpers/ListeningPeriod";
 
 const PlaylistGenerator: FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [playlistName, setPlaylistName] = useState("");
   const [playlistSize, setPlaylistSize] = useState("20");
   const [popularity, setPopularity] = useState<Popularity>(Popularity.Balanced);
+  const [timeRange, setTimeRange] = useState<TimeRange>(defaultListeningPeriod);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [selection, setSelection] = useState<GenreSelection>({});
   const size = Number(playlistSize);
   const isValid =
     playlistName.trim().length > 0 &&
@@ -35,17 +48,20 @@ const PlaylistGenerator: FC = () => {
   const [playlist, setPlaylist] = useState<PlaylistDto>();
 
   const { accessToken } = useSpotifyAuth();
+  const { catalog, loading, error, retry } = useGenreCatalog(accessToken);
+  const canCreate =
+    isValid && !!accessToken && (!Object.keys(selection).length || !!catalog);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!accessToken || !isValid || isCreating) return;
+    if (!accessToken || !canCreate || isCreating) return;
 
-    const data: GeneratePlaylist = {
-      playlistName: playlistName.trim(),
-      size,
-      popularity,
-      filter: {},
-    };
+    const data = buildPlaylistRequest(
+      { playlistName: playlistName.trim(), size, isPrivate },
+      { popularity, timeRange },
+      catalog ?? [],
+      selection,
+    );
 
     setPlaylist(undefined);
 
@@ -77,7 +93,7 @@ const PlaylistGenerator: FC = () => {
       <Header
         eyebrow="Playlist generator"
         title="Create a playlist"
-        description="Choose a title, size, and popularity to generate your playlist."
+        description="Choose your playlist details and music preferences."
       />
       <Box component="section" className="surface-panel" sx={{ mb: 3 }}>
         <Typography
@@ -88,47 +104,100 @@ const PlaylistGenerator: FC = () => {
           Playlist details
         </Typography>
         <form className="playlist-form" onSubmit={handleSubmit}>
-          <TextField
-            placeholder="Playlist title"
-            label="Playlist title"
+          <Box className="playlist-fields">
+            <TextField
+              placeholder="Playlist title"
+              label="Playlist title"
+              disabled={isCreating}
+              required={true}
+              size="small"
+              name="playlistName"
+              value={playlistName}
+              onChange={(event) => setPlaylistName(event.target.value)}
+            />
+            <TextField
+              placeholder="Size"
+              label="Size"
+              disabled={isCreating}
+              value={playlistSize}
+              onChange={(event) => setPlaylistSize(event.target.value)}
+              size="small"
+              type="number"
+              required
+              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              name="size"
+            />
+            <TextField
+              select
+              label="Popularity"
+              name="popularity"
+              size="small"
+              disabled={isCreating}
+              value={popularity}
+              onChange={(event) =>
+                setPopularity(event.target.value as Popularity)
+              }
+            >
+              {Object.values(Popularity).map((value) => (
+                <MenuItem key={value} value={value}>
+                  {value}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Listening period"
+              name="timeRange"
+              disabled={isCreating}
+              value={timeRange}
+              helperText="Choose which period of your listening preferences to draw artists from."
+              slotProps={{
+                select: {
+                  renderValue: (value) =>
+                    listeningPeriods.find((period) => period.value === value)
+                      ?.label ?? String(value),
+                },
+              }}
+              onChange={(event) =>
+                setTimeRange(event.target.value as TimeRange)
+              }
+            >
+              {listeningPeriods.map((period) => (
+                <MenuItem key={period.value} value={period.value}>
+                  <Box>
+                    <Typography>{period.label}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {period.description}
+                    </Typography>
+                  </Box>
+                </MenuItem>
+              ))}
+            </TextField>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={isPrivate}
+                  disabled={isCreating}
+                  onChange={(_, checked) => setIsPrivate(checked)}
+                />
+              }
+              label="Private playlist"
+            />
+          </Box>
+          <GenreSelector
+            catalog={catalog}
+            loading={loading}
+            error={error}
+            retry={retry}
+            authenticated={!!accessToken}
+            selection={selection}
+            onChange={setSelection}
             disabled={isCreating}
-            required={true}
-            size="small"
-            name="playlistName"
-            value={playlistName}
-            onChange={(event) => setPlaylistName(event.target.value)}
           />
-          <TextField
-            placeholder="Size"
-            label="Size"
-            disabled={isCreating}
-            value={playlistSize}
-            onChange={(event) => setPlaylistSize(event.target.value)}
-            size="small"
-            type="number"
-            required
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-            name="size"
-          />
-          <TextField
-            select
-            label="Popularity"
-            name="popularity"
-            size="small"
-            disabled={isCreating}
-            value={popularity}
-            onChange={(event) => setPopularity(event.target.value as Popularity)}
-          >
-            {Object.values(Popularity).map((value) => (
-              <MenuItem key={value} value={value}>
-                {value}
-              </MenuItem>
-            ))}
-          </TextField>
           <Button
             type="submit"
             variant="contained"
-            disabled={isCreating || !isValid}
+            disabled={isCreating || !canCreate}
             size="small"
             loading={isCreating}
           >

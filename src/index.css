@@ -179,9 +179,67 @@ a {
 
 .playlist-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px auto;
+  justify-items: start;
+  gap: 22px;
+}
+
+.playlist-fields {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 2fr) minmax(90px, 0.7fr) minmax(110px, 1fr) minmax(180px, 1.5fr) auto;
   align-items: center;
   gap: 14px;
+}
+
+.genre-selector {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.genre-heading,
+.genre-row,
+.genre-style,
+.genre-chips {
+  display: flex;
+  align-items: center;
+}
+
+.genre-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.genre-chips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.genre-list {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid #303a32;
+  border-radius: 12px;
+  background: #151b16;
+}
+
+.genre-group + .genre-group {
+  border-top: 1px solid #303a32;
+}
+
+.genre-row {
+  padding: 2px 8px;
+}
+
+.genre-styles {
+  padding: 0 12px 8px 36px;
+}
+
+.genre-style {
+  cursor: pointer;
+  width: fit-content;
 }
 
 .artist-row {
@@ -230,7 +288,13 @@ a {
   .record-art {
     width: min(60%, 210px);
   }
-  .playlist-form {
+  .playlist-fields {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+  .playlist-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -2,6 +2,7 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "target": "es2020", // which level of JS support to target
     "module": "es2020", // which system for the program AMD, UMD, System, CommonJS
     "moduleResolution": "bundler",

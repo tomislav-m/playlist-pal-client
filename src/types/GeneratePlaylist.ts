@@ -4,9 +4,21 @@ export enum Popularity {
   Obscure = "Obscure",
 }
 
+export type TimeRange = "all" | "short" | "medium" | "long";
+
+export interface Genre {
+  name: string;
+  styles: string[];
+}
+
 export interface GeneratePlaylist {
   playlistName: string;
   size: number;
-  popularity: Popularity;
-  filter: Record<string, never>;
+  isPrivate: boolean;
+  filter: {
+    genres: string[];
+    styles: string[];
+    popularity: Popularity;
+    timeRange: TimeRange;
+  };
 }
