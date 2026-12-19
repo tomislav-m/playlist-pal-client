@@ -7,17 +7,20 @@ import {
   AlertColor,
   Box,
   Typography,
+  MenuItem,
 } from "@mui/material";
 import request, { HttpMethod } from "../api/requests";
 import { PlaylistDto } from "../types/Track";
 import { Playlist } from "../components/Playlist";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
 import Header from "../components/Header";
+import { Popularity, type GeneratePlaylist } from "../types/GeneratePlaylist";
 
 const PlaylistGenerator: FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [playlistName, setPlaylistName] = useState("");
   const [playlistSize, setPlaylistSize] = useState("20");
+  const [popularity, setPopularity] = useState<Popularity>(Popularity.Balanced);
   const size = Number(playlistSize);
   const isValid =
     playlistName.trim().length > 0 &&
@@ -37,16 +40,18 @@ const PlaylistGenerator: FC = () => {
     event.preventDefault();
     if (!accessToken || !isValid || isCreating) return;
 
-    const data = new FormData(event.currentTarget);
+    const data: GeneratePlaylist = {
+      playlistName: playlistName.trim(),
+      size,
+      popularity,
+      filter: {},
+    };
 
     setPlaylist(undefined);
 
     setIsCreating(true);
 
-    request<PlaylistDto>("playlist", HttpMethod.POST, accessToken, {
-      ...Object.fromEntries(data),
-      filter: {},
-    })
+    request<PlaylistDto>("playlist", HttpMethod.POST, accessToken, data)
       .then((response: PlaylistDto) => {
         setPlaylist(response);
 
@@ -72,7 +77,7 @@ const PlaylistGenerator: FC = () => {
       <Header
         eyebrow="Playlist generator"
         title="Create a playlist"
-        description="Choose a title and size to generate your playlist."
+        description="Choose a title, size, and popularity to generate your playlist."
       />
       <Box component="section" className="surface-panel" sx={{ mb: 3 }}>
         <Typography
@@ -105,6 +110,21 @@ const PlaylistGenerator: FC = () => {
             slotProps={{ htmlInput: { min: 1, step: 1 } }}
             name="size"
           />
+          <TextField
+            select
+            label="Popularity"
+            name="popularity"
+            size="small"
+            disabled={isCreating}
+            value={popularity}
+            onChange={(event) => setPopularity(event.target.value as Popularity)}
+          >
+            {Object.values(Popularity).map((value) => (
+              <MenuItem key={value} value={value}>
+                {value}
+              </MenuItem>
+            ))}
+          </TextField>
           <Button
             type="submit"
             variant="contained"
