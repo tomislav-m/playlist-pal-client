@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import request, { HttpMethod } from "../api/requests";
 import { ArtistSimple } from "../types/ArtistSimple";
-import {
-  Avatar,
-  Box,
-  CircularProgress,
-  Grid,
-  Typography,
-} from "@mui/material";
+import { Avatar, Box, CircularProgress, Typography } from "@mui/material";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
 
 type ArtistListProps = {
@@ -38,26 +32,30 @@ export const ArtistList = ({ timeRange, isVisible }: ArtistListProps) => {
 
   return (
     isVisible && (
-      <Box sx={{ p: 2 }}>
+      <Box sx={{ py: 1 }}>
         {isLoading ? (
           <CircularProgress />
         ) : (
           <>
-            {artists.map((artist) => (
-              <Grid container spacing={0} sx={{ p: 1 }} key={artist.name}>
-                <Grid size={6} sx={{ justifyContent: "flex-end" }}>
-                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                    <Avatar
-                      src={artist.imageUrl}
-                      alt={artist.name}
-                      sx={{ mr: 2 }}
-                    />
-                  </Box>
-                </Grid>
-                <Grid size={6} sx={{ alignContent: "center", textAlign: "left" }}>
-                  <Typography>{artist.name}</Typography>
-                </Grid>
-              </Grid>
+            {artists.map((artist, index) => (
+              <Box className="artist-row" key={artist.name}>
+                <Typography
+                  color="text.secondary"
+                  sx={{
+                    width: 28,
+                    textAlign: "right",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {index + 1}
+                </Typography>
+                <Avatar
+                  src={artist.imageUrl}
+                  alt={artist.name}
+                  sx={{ width: 52, height: 52 }}
+                />
+                <Typography sx={{ fontWeight: 650 }}>{artist.name}</Typography>
+              </Box>
             ))}
           </>
         )}

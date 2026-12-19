@@ -6,7 +6,7 @@ export const Logout = () => {
 
   return (
     isLoggedIn && (
-      <Button color="inherit" onClick={logout}>
+      <Button color="inherit" variant="outlined" size="small" onClick={logout}>
         Logout
       </Button>
     )

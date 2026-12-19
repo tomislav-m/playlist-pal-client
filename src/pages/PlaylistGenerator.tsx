@@ -6,11 +6,13 @@ import {
   TextField,
   AlertColor,
   Box,
+  Typography,
 } from "@mui/material";
 import request, { HttpMethod } from "../api/requests";
 import { PlaylistDto } from "../types/Track";
 import { Playlist } from "../components/Playlist";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
+import Header from "../components/Header";
 
 const PlaylistGenerator: FC = () => {
   const [isCreating, setIsCreating] = useState(false);
@@ -69,13 +71,25 @@ const PlaylistGenerator: FC = () => {
 
   return (
     <>
-      <Box sx={{ mb: "20px" }}>
-        <form onSubmit={handleSubmit}>
+      <Header
+        eyebrow="Playlist generator"
+        title="Create a playlist"
+        description="Choose a title and size to generate your playlist."
+      />
+      <Box component="section" className="surface-panel" sx={{ mb: 3 }}>
+        <Typography
+          variant="h3"
+          component="h2"
+          sx={{ fontSize: "1.25rem", mb: 2.5 }}
+        >
+          Playlist details
+        </Typography>
+        <form className="playlist-form" onSubmit={handleSubmit}>
           <TextField
             placeholder="Playlist title"
+            label="Playlist title"
             disabled={isCreating}
             required={true}
-            variant="standard"
             size="small"
             name="playlistName"
             onChange={(e) => {
@@ -88,13 +102,12 @@ const PlaylistGenerator: FC = () => {
           />
           <TextField
             placeholder="Size"
+            label="Size"
             disabled={isCreating}
             value={playlistSize}
             onChange={handleSizeChange}
             size="small"
             type="number"
-            variant="standard"
-            sx={{ width: "100px" }}
             name="size"
           />
           <Button

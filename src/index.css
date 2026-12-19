@@ -1,0 +1,236 @@
+:root {
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  color: #f2f5ee;
+  background: #101411;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+a {
+  color: inherit;
+}
+
+.site-header {
+  border-bottom: 1px solid #29322b;
+  background: #151a16;
+}
+
+.nav-inner,
+.app-content {
+  width: min(1120px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.nav-inner {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #17220d;
+  background: #b8f36b;
+}
+
+.nav-link {
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: #a9b5aa;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: #d3ff9b;
+  background: #263322;
+}
+
+.nav-actions {
+  margin-left: auto;
+}
+.app-content {
+  padding-block: 64px 80px;
+}
+.page-heading {
+  margin-bottom: 30px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #b8f36b;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.welcome-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 400px;
+  padding: clamp(32px, 5vw, 72px);
+  border: 1px solid #3c5235;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 86% 20%, #44652d 0%, transparent 48%),
+    linear-gradient(125deg, #202d20 0%, #1a251c 58%, #23351f 100%);
+}
+
+.welcome-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(#80996c 1px, transparent 1px),
+    linear-gradient(90deg, #80996c 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to left, black, transparent 70%);
+  pointer-events: none;
+}
+
+.welcome-copy {
+  position: relative;
+  z-index: 1;
+}
+.record-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: min(100%, 310px);
+  margin-inline: auto;
+}
+
+.record-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #344635 0 1px, #1a251d 2px 5px);
+  border: 1px solid #50614a;
+  box-shadow:
+    0 24px 48px #0a110ba6,
+    inset 0 0 30px #0d150c;
+}
+
+.record-label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b8f36b;
+  color: #23351b;
+  box-shadow: 0 0 0 6px #263721;
+}
+
+.surface-panel {
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid #303a32;
+  border-radius: 22px;
+  background: #1a211c;
+}
+
+.playlist-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.artist-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #303a32;
+}
+
+.artist-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .nav-inner,
+  .app-content {
+    width: min(100% - 32px, 1120px);
+  }
+  .nav-inner {
+    min-height: 68px;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-block: 12px;
+  }
+  .brand {
+    font-size: 1rem;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  .nav-link {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  .app-content {
+    padding-block: 32px 48px;
+  }
+  .welcome-panel {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 22px;
+  }
+  .record-art {
+    width: min(60%, 210px);
+  }
+  .playlist-form {
+    grid-template-columns: 1fr;
+  }
+}

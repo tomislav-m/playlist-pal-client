@@ -1,93 +1,75 @@
 import {
   Avatar,
+  Box,
   Card,
-  CardContent,
-  CardHeader,
-  Divider,
   Link,
   List,
   ListItem,
-  ListItemAvatar,
-  ListItemButton,
-  ListItemText,
   Typography,
 } from "@mui/material";
 import { PlaylistDto } from "../types/Track";
 import { generateOpenSpotifyUrl } from "../helpers/SpotifyUrlHelper";
 import { SpotifyObjectType } from "../types/SpotifyObjectType";
 import { milisecondsToMinutesSeconds } from "../helpers/DurationHelpers";
-import React from "react";
 
 type PlaylistProps = {
   playlist: PlaylistDto;
 };
 
-export const Playlist = ({ playlist }: PlaylistProps) => {
-  return (
-    <Card>
-      <CardHeader
-        title={
-          <Link
-            href={generateOpenSpotifyUrl(
-              playlist.id,
-              SpotifyObjectType.PLAYLIST
-            )}
-            underline="none"
-            color="inherit"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{ textDecoration: "none" }}
-          >
-            {playlist.name}
-          </Link>
-        }
-      />
-      <CardContent>
-        <List dense disablePadding>
-          {playlist.tracks.map((track, index) => (
-            <React.Fragment key={track.id}>
-              <ListItem
-                disablePadding
-                secondaryAction={
-                  <Typography variant="body2">
-                    {milisecondsToMinutesSeconds(track.durationMs)}
-                  </Typography>
-                }
+export const Playlist = ({ playlist }: PlaylistProps) => (
+  <Card component="section" sx={{ p: { xs: 2.5, md: 4 } }}>
+    <Box sx={{ mb: 2, pb: 2, borderBottom: 1, borderColor: "divider" }}>
+      <span className="eyebrow">Playlist</span>
+      <Typography
+        variant="h3"
+        component="h2"
+        sx={{ mt: 1, fontSize: { xs: "1.6rem", md: "2rem" } }}
+      >
+        <Link
+          href={generateOpenSpotifyUrl(playlist.id, SpotifyObjectType.PLAYLIST)}
+          target="_blank"
+          rel="noopener noreferrer"
+          underline="hover"
+          color="inherit"
+        >
+          {playlist.name}
+        </Link>
+      </Typography>
+    </Box>
+    <List disablePadding>
+      {playlist.tracks.map((track) => (
+        <ListItem key={track.id} className="artist-row" disablePadding>
+          <Avatar
+            src={track.albumCover}
+            alt={track.albumTitle}
+            variant="rounded"
+            sx={{ width: 52, height: 52, borderRadius: 2 }}
+          />
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography sx={{ fontWeight: 650 }} noWrap>
+              <Link
+                href={generateOpenSpotifyUrl(track.id, SpotifyObjectType.TRACK)}
+                target="_blank"
+                rel="noopener noreferrer"
+                color="inherit"
+                underline="hover"
               >
-                <ListItemButton>
-                  <ListItemAvatar>
-                    <Avatar
-                      src={track.albumCover}
-                      alt={track.albumTitle}
-                      title={track.albumTitle}
-                      variant="rounded"
-                    />
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={
-                      <Link
-                        href={generateOpenSpotifyUrl(
-                          track.id,
-                          SpotifyObjectType.TRACK
-                        )}
-                        underline="none"
-                        color="inherit"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ textDecoration: "none" }}
-                      >
-                        {track.title}
-                      </Link>
-                    }
-                    secondary={track.artistName}
-                  />
-                </ListItemButton>
-              </ListItem>
-              {index < playlist.tracks.length - 1 && <Divider component="li" />}
-            </React.Fragment>
-          ))}
-        </List>
-      </CardContent>
-    </Card>
-  );
-};
+                {track.title}
+              </Link>
+            </Typography>
+            <Typography color="text.secondary" variant="body2" noWrap>
+              {track.artistName}
+            </Typography>
+          </Box>
+          <Typography
+            color="text.secondary"
+            variant="body2"
+            sx={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {milisecondsToMinutesSeconds(track.durationMs)}
+          </Typography>
+        </ListItem>
+      ))}
+    </List>
+  </Card>
+);
