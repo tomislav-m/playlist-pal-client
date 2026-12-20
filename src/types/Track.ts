@@ -11,4 +11,5 @@ export interface PlaylistDto {
   id: string;
   name: string;
   tracks: TrackDto[];
+  includesDiscoveredArtists: boolean;
 }

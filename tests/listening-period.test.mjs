@@ -27,11 +27,12 @@ test("each listening period is sent independently of genre and popularity", () =
   for (const { value } of listeningPeriods) {
     const request = buildPlaylistRequest(
       details,
-      { timeRange: value, popularity: "Balanced" },
+      { timeRange: value, popularity: "Balanced", discoveryMode: "Familiar" },
       [rock],
       selection,
     );
     assert.deepEqual(request.filter, {
+      discoveryMode: "Familiar",
       genres: ["rock"],
       styles: [],
       popularity: "Balanced",
@@ -39,7 +40,7 @@ test("each listening period is sent independently of genre and popularity", () =
     });
     const changed = buildPlaylistRequest(
       details,
-      { timeRange: value, popularity: "Popular" },
+      { timeRange: value, popularity: "Popular", discoveryMode: "Familiar" },
       [rock],
       {},
     );

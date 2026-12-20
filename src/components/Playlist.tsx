@@ -11,6 +11,7 @@ import { PlaylistDto } from "../types/Track";
 import { generateOpenSpotifyUrl } from "../helpers/SpotifyUrlHelper";
 import { SpotifyObjectType } from "../types/SpotifyObjectType";
 import { milisecondsToMinutesSeconds } from "../helpers/DurationHelpers";
+import { discoveryNotice } from "../helpers/DiscoveryMode";
 
 type PlaylistProps = {
   playlist: PlaylistDto;
@@ -36,9 +37,26 @@ export const Playlist = ({ playlist }: PlaylistProps) => (
         </Link>
       </Typography>
     </Box>
-    <List disablePadding>
-      {playlist.tracks.map((track) => (
+    {discoveryNotice(playlist.includesDiscoveredArtists) && (
+      <Typography variant="body2" color="text.secondary" role="status" sx={{ mb: 2 }}>
+        {discoveryNotice(playlist.includesDiscoveredArtists)}
+      </Typography>
+    )}
+    <List component="ol" disablePadding sx={{ listStyle: "none", m: 0 }}>
+      {playlist.tracks.map((track, index) => (
         <ListItem key={track.id} className="artist-row" disablePadding>
+          <Typography
+            component="span"
+            color="text.secondary"
+            variant="body2"
+            sx={{
+              minWidth: "2ch",
+              textAlign: "right",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {index + 1}.
+          </Typography>
           <Avatar
             src={track.albumCover}
             alt={track.albumTitle}

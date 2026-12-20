@@ -3,7 +3,7 @@ import { serializeGenres, type GenreSelection } from "./GenreSelection.ts";
 
 export function buildPlaylistRequest(
   details: Omit<GeneratePlaylist, "filter">,
-  preferences: Pick<GeneratePlaylist["filter"], "popularity" | "timeRange">,
+  preferences: Pick<GeneratePlaylist["filter"], "discoveryMode" | "popularity" | "timeRange">,
   catalog: Genre[],
   selection: GenreSelection,
 ): GeneratePlaylist {

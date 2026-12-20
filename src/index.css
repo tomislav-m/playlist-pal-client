@@ -187,7 +187,7 @@ a {
   display: grid;
   width: 100%;
   grid-template-columns: minmax(0, 2fr) minmax(90px, 0.7fr) minmax(110px, 1fr) minmax(180px, 1.5fr) auto;
-  align-items: center;
+  align-items: start;
   gap: 14px;
 }
 

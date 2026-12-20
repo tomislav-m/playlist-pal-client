@@ -90,7 +90,7 @@ test("the complete request keeps playlist options in their expected locations", 
     true,
   );
   const details = { playlistName: "My Playlist", size: 20, isPrivate: false };
-  const preferences = { popularity: "Balanced", timeRange: "medium" };
+  const preferences = { discoveryMode: "Familiar", popularity: "Balanced", timeRange: "medium" };
   assert.deepEqual(
     buildPlaylistRequest(details, preferences, catalog, selection),
     {

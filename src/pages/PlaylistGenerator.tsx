@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -16,7 +16,10 @@ import { PlaylistDto } from "../types/Track";
 import { Playlist } from "../components/Playlist";
 import { useSpotifyAuth } from "../auth/useSpotifyAuth";
 import Header from "../components/Header";
-import { Popularity, type TimeRange } from "../types/GeneratePlaylist";
+import { Popularity, type DiscoveryMode, type TimeRange } from "../types/GeneratePlaylist";
+import { DiscoveryModeSelector } from "../components/DiscoveryModeSelector";
+import { defaultDiscoveryMode } from "../helpers/DiscoveryMode";
+import { isValidPlaylistSize, maxPlaylistSize } from "../helpers/PlaylistSize";
 import { GenreSelector } from "../components/GenreSelector";
 import { useGenreCatalog } from "../hooks/useGenreCatalog";
 import type { GenreSelection } from "../helpers/GenreSelection";
@@ -31,21 +34,30 @@ const PlaylistGenerator: FC = () => {
   const [playlistName, setPlaylistName] = useState("");
   const [playlistSize, setPlaylistSize] = useState("20");
   const [popularity, setPopularity] = useState<Popularity>(Popularity.Balanced);
+  const [discoveryMode, setDiscoveryMode] = useState<DiscoveryMode>(defaultDiscoveryMode);
   const [timeRange, setTimeRange] = useState<TimeRange>(defaultListeningPeriod);
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(true);
   const [selection, setSelection] = useState<GenreSelection>({});
   const size = Number(playlistSize);
   const isValid =
     playlistName.trim().length > 0 &&
-    playlistSize.trim().length > 0 &&
-    Number.isSafeInteger(size) &&
-    size > 0;
+    isValidPlaylistSize(playlistSize);
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("Success");
   const [snackbarColor, setSnackbarColor] = useState<AlertColor>("success");
 
   const [playlist, setPlaylist] = useState<PlaylistDto>();
+  const playlistRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!playlist) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playlistRef.current?.scrollIntoView({
+      behavior: reducedMotion ? "instant" : "smooth",
+      block: "start",
+    });
+  }, [playlist]);
 
   const { accessToken } = useSpotifyAuth();
   const { catalog, loading, error, retry } = useGenreCatalog(accessToken);
@@ -58,7 +70,7 @@ const PlaylistGenerator: FC = () => {
 
     const data = buildPlaylistRequest(
       { playlistName: playlistName.trim(), size, isPrivate },
-      { popularity, timeRange },
+      { discoveryMode, popularity, timeRange },
       catalog ?? [],
       selection,
     );
@@ -124,7 +136,9 @@ const PlaylistGenerator: FC = () => {
               size="small"
               type="number"
               required
-              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              slotProps={{ htmlInput: { min: 1, max: maxPlaylistSize, step: 1 } }}
+              error={playlistSize.trim().length > 0 && !isValidPlaylistSize(playlistSize)}
+              helperText={`1–${maxPlaylistSize} songs`}
               name="size"
             />
             <TextField
@@ -174,6 +188,7 @@ const PlaylistGenerator: FC = () => {
               ))}
             </TextField>
             <FormControlLabel
+              sx={{ minHeight: 40, m: 0 }}
               control={
                 <Switch
                   checked={isPrivate}
@@ -184,6 +199,11 @@ const PlaylistGenerator: FC = () => {
               label="Private playlist"
             />
           </Box>
+          <DiscoveryModeSelector
+            value={discoveryMode}
+            onChange={setDiscoveryMode}
+            disabled={isCreating}
+          />
           <GenreSelector
             catalog={catalog}
             loading={loading}
@@ -219,7 +239,11 @@ const PlaylistGenerator: FC = () => {
           </Snackbar>
         </form>
       </Box>
-      {playlist && <Playlist playlist={playlist} />}
+      {playlist && (
+        <Box ref={playlistRef} sx={{ scrollMarginTop: 16 }}>
+          <Playlist playlist={playlist} />
+        </Box>
+      )}
     </>
   );
 };

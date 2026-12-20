@@ -4,6 +4,8 @@ export enum Popularity {
   Obscure = "Obscure",
 }
 
+export type DiscoveryMode = "Familiar" | "Mixed" | "Discovery";
+
 export type TimeRange = "all" | "short" | "medium" | "long";
 
 export interface Genre {
@@ -16,6 +18,7 @@ export interface GeneratePlaylist {
   size: number;
   isPrivate: boolean;
   filter: {
+    discoveryMode: DiscoveryMode;
     genres: string[];
     styles: string[];
     popularity: Popularity;

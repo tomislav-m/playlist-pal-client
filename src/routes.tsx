@@ -1,10 +1,12 @@
 import { createBrowserRouter, RouteObject } from "react-router-dom";
 import App from "./App";
+import { InitialRouteLoading } from "./components/InitialRouteLoading";
 
 export const routes: RouteObject[] = [
   {
     path: "/",
     element: <App />,
+    HydrateFallback: InitialRouteLoading,
     children: [
       {
         index: true,

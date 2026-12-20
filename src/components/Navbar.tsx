@@ -16,9 +16,14 @@ const Navbar = () => {
           Playlist generator
         </Link>
         {isLoggedIn && (
-          <NavLink className="nav-link" to="/top-artists">
-            My top artists
-          </NavLink>
+          <>
+            <NavLink className="nav-link" to="/" end>
+              Create playlist
+            </NavLink>
+            <NavLink className="nav-link" to="/top-artists">
+              My top artists
+            </NavLink>
+          </>
         )}
         <div className="nav-actions">
           <Logout />
